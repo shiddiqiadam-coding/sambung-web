@@ -1,0 +1,62 @@
+/* Sambung, overlays.css */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-md);
+  background: var(--scrim);
+}
+.modal[hidden] {
+  display: none;
+}
+.mb {
+  background: var(--color-card);
+  border-radius: 20px;
+  max-width: 420px;
+  width: 100%;
+  padding: var(--space-lg);
+  box-shadow: var(--shadow-lift);
+}
+.mb h2 {
+  font-size: var(--text-xl);
+}
+.mb p {
+  color: var(--color-muted);
+  margin: var(--space-xs) 0 var(--space-lg);
+}
+.mb .acts {
+  display: flex;
+  gap: var(--space-xs);
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: var(--space-lg);
+  translate: -50% var(--space-md);
+  opacity: 0;
+  z-index: var(--z-toast);
+  background: var(--navy);
+  color: var(--on-navy);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  transition:
+    opacity var(--dur-short),
+    translate var(--dur-short);
+  pointer-events: none;
+  max-width: calc(100% - 32px);
+}
+.toast.on {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (max-width: 60rem) {
+  .toast {
+    bottom: 88px;
+  }
+}

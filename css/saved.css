@@ -1,0 +1,69 @@
+/* Sambung, saved.css */
+.saved {
+  margin-top: var(--space-xl);
+}
+.sv {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  padding: var(--space-md) 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+.sv h3 {
+  font-size: var(--text-lg);
+}
+.sv .m {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  margin-top: var(--space-2xs);
+  align-items: center;
+}
+.sv .acts {
+  display: flex;
+  gap: var(--space-xs);
+}
+.hist {
+  margin-top: var(--space-2xl);
+}
+.hist h2 {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-sm);
+}
+.hist ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.hist button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-md);
+  align-items: center;
+  text-align: left;
+  border: 0;
+  border-bottom: 1px solid var(--color-rule);
+  background: none;
+  padding: var(--space-sm) var(--space-2xs);
+  min-height: 56px;
+  transition: background-color var(--dur-micro);
+}
+.hist button:hover {
+  background: var(--color-paper-2);
+}
+.hist b {
+  color: var(--color-ink-2);
+}
+.hist small {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+@media (max-width: 40rem) {
+  .sv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

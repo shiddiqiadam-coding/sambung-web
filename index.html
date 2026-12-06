@@ -1,0 +1,986 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sambung, perencana rute estafet</title>
+    <meta
+      name="description"
+      content="Prototipe Sambung: susun perjalanan antarkota dari pintu ke pintu dengan ojek, kereta, bus, travel, angkot, dan becak."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <script src="js/theme-init.js"></script>
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/shell.css" />
+    <link rel="stylesheet" href="css/planner-board.css" />
+    <link rel="stylesheet" href="css/home.css" />
+    <link rel="stylesheet" href="css/results.css" />
+    <link rel="stylesheet" href="css/route-detail.css" />
+    <link rel="stylesheet" href="css/arrival.css" />
+    <link rel="stylesheet" href="css/saved.css" />
+    <link rel="stylesheet" href="css/plus.css" />
+    <link rel="stylesheet" href="css/place-picker.css" />
+    <link rel="stylesheet" href="css/overlays.css" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Lewati ke konten</a>
+
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <!-- Sambung S-relay mark, from the GSM -->
+      <symbol id="logo" viewBox="0 0 108 118">
+        <path
+          d="M78 18H36C20 18 12 28 12 40s8 20 24 20h18"
+          stroke="var(--teal)"
+          stroke-width="13"
+          stroke-linecap="round"
+          fill="none"
+        />
+        <path
+          d="M54 60h18c16 0 24 8 24 20s-8 22-24 22H30"
+          stroke="var(--logo-b)"
+          stroke-width="13"
+          stroke-linecap="round"
+          fill="none"
+        />
+        <circle cx="84" cy="18" r="13" fill="var(--logo-n)" stroke="var(--teal)" stroke-width="5" />
+        <circle cx="54" cy="60" r="12" fill="var(--teal)" stroke="var(--logo-n)" stroke-width="5" />
+        <circle cx="24" cy="102" r="13" fill="var(--logo-c)" stroke="var(--logo-b)" stroke-width="5" />
+      </symbol>
+      <!-- Mode icons, from the GSM iconography -->
+      <symbol id="m-train" viewBox="2 2 76 86">
+        <rect
+          x="14"
+          y="8"
+          width="52"
+          height="64"
+          rx="12"
+          stroke="var(--icon-ink)"
+          stroke-width="5"
+          fill="var(--icon-fill)"
+        />
+        <rect
+          x="22"
+          y="18"
+          width="36"
+          height="22"
+          rx="4"
+          stroke="var(--teal)"
+          stroke-width="4.5"
+          fill="none"
+        />
+        <circle cx="26" cy="54" r="5" fill="var(--teal)" />
+        <circle cx="54" cy="54" r="5" fill="var(--teal)" />
+        <path d="M20 72l-8 12M60 72l8 12" stroke="var(--icon-ink)" stroke-width="5" stroke-linecap="round" />
+      </symbol>
+      <symbol id="m-bus" viewBox="2 2 76 86">
+        <rect
+          x="10"
+          y="10"
+          width="60"
+          height="62"
+          rx="10"
+          stroke="var(--icon-ink)"
+          stroke-width="5"
+          fill="var(--icon-fill)"
+        />
+        <rect
+          x="18"
+          y="20"
+          width="44"
+          height="24"
+          rx="4"
+          stroke="var(--teal)"
+          stroke-width="4.5"
+          fill="none"
+        />
+        <circle cx="24" cy="56" r="5" fill="var(--amber)" />
+        <circle cx="56" cy="56" r="5" fill="var(--amber)" />
+        <path d="M22 72v10M58 72v10" stroke="var(--icon-ink)" stroke-width="6" stroke-linecap="round" />
+      </symbol>
+      <symbol id="m-travel" viewBox="2 2 78 84">
+        <path
+          d="M10 26c0-8 6-12 14-12h30l18 20v28H10z"
+          stroke="var(--icon-ink)"
+          stroke-width="5"
+          fill="var(--icon-fill)"
+          stroke-linejoin="round"
+        />
+        <rect x="18" y="22" width="18" height="16" rx="2" stroke="var(--teal)" stroke-width="4" fill="none" />
+        <rect x="42" y="22" width="16" height="16" rx="2" stroke="var(--teal)" stroke-width="4" fill="none" />
+        <circle cx="24" cy="64" r="8" fill="var(--icon-fill)" stroke="var(--icon-ink)" stroke-width="5" />
+        <circle cx="58" cy="64" r="8" fill="var(--icon-fill)" stroke="var(--icon-ink)" stroke-width="5" />
+      </symbol>
+      <symbol id="m-ojol" viewBox="2 12 80 66">
+        <circle cx="20" cy="62" r="11" stroke="var(--icon-ink)" stroke-width="5" fill="var(--icon-fill)" />
+        <circle cx="62" cy="62" r="11" stroke="var(--icon-ink)" stroke-width="5" fill="var(--icon-fill)" />
+        <path
+          d="M20 62l14-22h16l12 22"
+          stroke="var(--teal)"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"
+        />
+        <path
+          d="M46 26h10l-6 14"
+          stroke="var(--icon-ink)"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"
+        />
+      </symbol>
+      <symbol id="m-angkot" viewBox="2 8 76 74">
+        <rect
+          x="10"
+          y="18"
+          width="60"
+          height="44"
+          rx="8"
+          stroke="var(--icon-ink)"
+          stroke-width="5"
+          fill="var(--icon-fill)"
+        />
+        <path d="M10 40h60" stroke="var(--teal)" stroke-width="4.5" />
+        <circle cx="24" cy="64" r="8" fill="var(--icon-fill)" stroke="var(--icon-ink)" stroke-width="5" />
+        <circle cx="56" cy="64" r="8" fill="var(--icon-fill)" stroke="var(--icon-ink)" stroke-width="5" />
+      </symbol>
+      <symbol id="m-becak" viewBox="2 10 78 70">
+        <path
+          d="M14 20h24v32H14z"
+          stroke="var(--teal)"
+          stroke-width="5"
+          fill="var(--icon-fill)"
+          stroke-linejoin="round"
+        />
+        <circle cx="22" cy="62" r="11" stroke="var(--icon-ink)" stroke-width="5" fill="var(--icon-fill)" />
+        <circle cx="62" cy="64" r="8" stroke="var(--icon-ink)" stroke-width="5" fill="var(--icon-fill)" />
+        <path
+          d="M38 46h16l8 18"
+          stroke="var(--icon-ink)"
+          stroke-width="5"
+          stroke-linecap="round"
+          fill="none"
+        />
+      </symbol>
+      <symbol id="m-walk" viewBox="8 2 64 76">
+        <circle cx="40" cy="16" r="8" stroke="var(--icon-ink)" stroke-width="5" fill="var(--icon-fill)" />
+        <path
+          d="M40 26l-6 22-12 24M34 48l18 24M26 36l14-6 14 10"
+          stroke="var(--teal)"
+          stroke-width="5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          fill="none"
+        />
+      </symbol>
+      <!-- UI glyphs -->
+      <symbol id="i-swap" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"
+        />
+      </symbol>
+      <symbol id="i-route" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="6" cy="19" r="2" />
+          <circle cx="18" cy="5" r="2" />
+          <path d="M8 19h8a3 3 0 0 0 0-6H8a3 3 0 0 1 0-6h8" />
+        </g>
+      </symbol>
+      <symbol id="i-qr" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1" />
+          <rect x="14" y="3" width="7" height="7" rx="1" />
+          <rect x="3" y="14" width="7" height="7" rx="1" />
+          <path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3" />
+        </g>
+      </symbol>
+      <symbol id="i-save" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          d="M6 3h12v18l-6-4-6 4z"
+        />
+      </symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"
+        />
+      </symbol>
+      <symbol id="i-bell" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"
+        />
+      </symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+          <rect x="8" y="8" width="12" height="12" rx="2" />
+          <path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" />
+        </g>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+          />
+        </g>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"
+        />
+      </symbol>
+      <symbol id="i-pin" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          d="M12 21s-7-6-7-12a7 7 0 0 1 14 0c0 6-7 12-7 12z"
+        />
+        <circle cx="12" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="2" />
+      </symbol>
+      <symbol id="i-cap" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          d="M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5"
+        />
+      </symbol>
+      <symbol id="i-plane" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+          d="M10 3.5a2 2 0 0 1 4 0V9l7 4v2l-7-2v4.5l2 1.5v1.5l-4-1-4 1V19l2-1.5V13l-7 2v-2l7-4z"
+        />
+      </symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24">
+        <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </g>
+      </symbol>
+      <symbol id="i-x" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          d="M6 6l12 12M18 6L6 18"
+        />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          d="M5 12.5l4.5 4.5L19 7.5"
+        />
+      </symbol>
+    </svg>
+
+    <!-- ============ SHELL ============ -->
+    <header class="top">
+      <div class="wrap">
+        <a class="brand" href="#beranda" aria-label="Sambung, ke beranda"
+          ><svg aria-hidden="true"><use href="#logo" /></svg><span>sambung</span></a
+        >
+        <nav class="nav" aria-label="Utama">
+          <a href="#rencana" data-v="rencana">Rencanakan</a>
+          <a href="#tiba" data-v="tiba">Baru tiba</a>
+          <a href="#tersimpan" data-v="tersimpan">Tersimpan</a>
+          <a href="#plus" data-v="plus">Sambung Plus</a>
+        </nav>
+        <div class="acct">
+          <button
+            type="button"
+            class="mode"
+            id="mode"
+            role="switch"
+            aria-checked="false"
+            aria-label="Mode gelap"
+          >
+            <svg class="s" aria-hidden="true"><use href="#i-sun" /></svg
+            ><svg class="m" aria-hidden="true"><use href="#i-moon" /></svg><b id="modeT">Terang</b></button
+          ><span>Halo, Dimas</span>
+          <div class="avatar" aria-hidden="true">D</div>
+        </div>
+      </div>
+    </header>
+    <nav class="tabbar" aria-label="Utama di ponsel">
+      <a href="#rencana" data-v="rencana"
+        ><svg aria-hidden="true"><use href="#i-route" /></svg>Rencana</a
+      >
+      <a href="#tiba" data-v="tiba"
+        ><svg aria-hidden="true"><use href="#i-qr" /></svg>Baru tiba</a
+      >
+      <a href="#tersimpan" data-v="tersimpan"
+        ><svg aria-hidden="true"><use href="#i-save" /></svg>Tersimpan</a
+      >
+      <a href="#plus" data-v="plus"
+        ><svg aria-hidden="true"><use href="#i-plus" /></svg>Plus</a
+      >
+    </nav>
+
+    <main id="main">
+      <!-- ============ RENCANA: departure board ============ -->
+      <!-- ============ BERANDA: what Sambung is ============ -->
+      <div id="v-beranda" data-view class="lp">
+        <section class="wrap hero">
+          <div>
+            <h1>Satu rute, dari pintu ke pintu</h1>
+            <p class="sub">Sambung menyusun ojek, kereta, bus, dan angkot jadi satu perjalanan.</p>
+            <p class="fact">Total biaya dan jam tiba terlihat sebelum kamu berangkat.</p>
+            <div class="acts2">
+              <a class="pbtn big" href="#rencana">Rencanakan perjalanan</a
+              ><a class="lnk" href="#beda">Lihat bedanya</a>
+            </div>
+          </div>
+          <div class="rc" aria-label="Contoh rute Surabaya ke Malang">
+            <div class="rc-h">
+              <h2>Surabaya ke Malang</h2>
+              <span class="p num">Rp23.000</span>
+            </div>
+            <p class="rc-m">
+              <span class="num">Berangkat 08.30</span><span class="num">Tiba 11.32</span
+              ><span class="num">3 j 2 m</span><span>2 transit</span>
+            </p>
+            <ol class="tl">
+              <li class="lg first">
+                <span class="t num">08.35</span><b class="nd first" aria-hidden="true"></b>
+                <div class="bd">
+                  <span class="role">First-mile</span>
+                  <h3>
+                    <svg class="mi" aria-hidden="true"><use href="#m-ojol" /></svg>Ojek online
+                  </h3>
+                  <p class="mt num"><span>12 m</span><span>Rp11.000</span></p>
+                </div>
+              </li>
+              <li class="lg main">
+                <span class="t num">09.05</span><b class="nd main" aria-hidden="true"></b>
+                <div class="bd">
+                  <span class="role">Moda utama</span>
+                  <h3>
+                    <svg class="mi" aria-hidden="true"><use href="#m-train" /></svg>Kereta lokal ke Malang
+                  </h3>
+                  <p class="mt num"><span>2 j 15 m</span><span>Rp12.000</span></p>
+                </div>
+              </li>
+              <li class="lg last">
+                <span class="t num">11.20</span><b class="nd last" aria-hidden="true"></b>
+                <div class="bd">
+                  <span class="role">Last-mile</span>
+                  <h3>
+                    <svg class="mi" aria-hidden="true"><use href="#m-walk" /></svg>Jalan kaki ke Alun-Alun
+                    Malang
+                  </h3>
+                  <p class="mt num"><span>12 m</span><span>Gratis</span></p>
+                </div>
+              </li>
+              <li class="lg end">
+                <span class="t num">11.32</span><b class="nd end" aria-hidden="true"></b>
+                <div class="bd"><h3>Tiba di Alun-Alun Malang</h3></div>
+              </li>
+            </ol>
+            <a class="sbtn tryr" href="#rencana">Coba rute ini</a>
+          </div>
+        </section>
+
+        <section class="wrap prob" aria-labelledby="h-prob">
+          <div>
+            <h2 id="h-prob">Satu perjalanan, empat aplikasi</h2>
+            <p class="sub">
+              Informasi transportasi tersebar. Orang yang baru pertama kali ke sebuah kota harus menyusun
+              rutenya sendiri, dan biayanya sering membengkak di ujung perjalanan.
+            </p>
+          </div>
+          <ul class="today">
+            <li>
+              <svg aria-hidden="true"><use href="#m-train" /></svg
+              ><span><b>Jadwal kereta</b> dicek di aplikasi tiket</span>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="#m-walk" /></svg
+              ><span><b>Jalan ke stasiun</b> dicari di aplikasi peta</span>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="#m-ojol" /></svg
+              ><span><b>Ojek</b> dipesan di aplikasi lain lagi</span>
+            </li>
+            <li>
+              <svg aria-hidden="true"><use href="#m-angkot" /></svg
+              ><span><b>Ongkos angkot</b> ditanyakan ke orang di terminal</span>
+            </li>
+            <li class="now">
+              <svg aria-hidden="true"><use href="#logo" /></svg
+              ><span>Di Sambung, <b>semuanya ada di satu rute</b></span>
+            </li>
+          </ul>
+        </section>
+
+        <section class="wrap" aria-labelledby="h-feat">
+          <h2 id="h-feat">Yang bisa dilakukan Sambung</h2>
+          <div class="feats">
+            <div class="ft">
+              <h3>Perencana rute end-to-end</h3>
+              <p>Rute disusun dari first-mile, moda utama, titik transit, sampai last-mile.</p>
+              <div class="demo" aria-hidden="true">
+                <div class="trk">
+                  <span class="tt num">08.30</span>
+                  <div class="ln">
+                    <b class="nd first"></b
+                    ><span class="sg first" style="flex-grow: 12"
+                      ><svg class="mi"><use href="#m-ojol" /></svg></span
+                    ><b class="nd main"></b><span class="sg w" style="flex-grow: 18"></span
+                    ><span class="sg main" style="flex-grow: 135"
+                      ><svg class="mi"><use href="#m-train" /></svg></span
+                    ><b class="nd last"></b
+                    ><span class="sg last" style="flex-grow: 12"
+                      ><svg class="mi"><use href="#m-walk" /></svg></span
+                    ><b class="nd end"></b>
+                  </div>
+                  <span class="tt num">11.32</span>
+                </div>
+                <div class="legend">
+                  <span><i class="a"></i>First-mile</span><span><i class="b"></i>Moda utama</span
+                  ><span><i class="c"></i>Last-mile</span>
+                </div>
+              </div>
+            </div>
+            <div class="ft">
+              <h3>Perbandingan antarmoda</h3>
+              <p>
+                Kereta, bus, travel, ojek, dan angkot dibandingkan dari harga, durasi, kenyamanan, dan jumlah
+                transit.
+              </p>
+              <div class="demo">
+                <table class="cmp3">
+                  <tbody>
+                    <tr>
+                      <td><span class="tag murah">Termurah</span></td>
+                      <td>Ojek, kereta, jalan kaki</td>
+                      <td class="r num">Rp23.000</td>
+                    </tr>
+                    <tr>
+                      <td><span class="tag cepat">Tercepat</span></td>
+                      <td>Ojek, kereta, becak</td>
+                      <td class="r num">3 j 1 m</td>
+                    </tr>
+                    <tr>
+                      <td><span class="tag nyaman">Ternyaman</span></td>
+                      <td>Travel tanpa transit</td>
+                      <td class="r num">Rp100.000</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="ft">
+              <h3>Rekomendasi sesuai preferensi</h3>
+              <p>Atur budget, durasi, kenyamanan, dan moda yang ingin dihindari. Urutan rute menyesuaikan.</p>
+              <div class="demo prefs" aria-hidden="true">
+                <span class="on">Budget Rp50.000</span><span>Tercepat</span
+                ><span class="on">Sedikit transit</span><span>Hindari bus</span>
+              </div>
+            </div>
+            <div class="ft">
+              <h3>Mode baru tiba lewat QR</h3>
+              <p>Pindai poster Sambung di stasiun atau terminal untuk melihat ongkos wajar angkutan lokal.</p>
+              <div class="demo">
+                <p class="fare"><span>Angkot ke Universitas Brawijaya</span><b class="num">Rp5.000</b></p>
+                <p class="fare"><span>Becak ke Alun-Alun Malang</span><b class="num">Rp10.000</b></p>
+                <p class="fair">
+                  <svg aria-hidden="true"><use href="#i-check" /></svg>Tarif wajar disepakati paguyuban
+                  setempat
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="wrap" id="beda" aria-labelledby="h-beda">
+          <h2 id="h-beda">Bedanya dengan aplikasi lain</h2>
+          <p class="sub">
+            Aplikasi lain menjual atau menunjukkan satu bagian perjalanan. Sambung menyambungkan semua
+            bagiannya.
+          </p>
+          <table class="vs">
+            <thead>
+              <tr>
+                <th><span class="lbl">Kemampuan</span></th>
+                <th class="us">Sambung</th>
+                <th>Aplikasi tiket online</th>
+                <th>Aplikasi peta</th>
+                <th>Ojek online</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Rute pintu ke pintu antarkota</td>
+                <td class="us">
+                  <span class="yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg>Ya</span
+                  >
+                </td>
+                <td><span class="no">Tidak</span></td>
+                <td><span class="part">Sebagian</span></td>
+                <td><span class="no">Tidak</span></td>
+              </tr>
+              <tr>
+                <td>Bandingkan kereta, bus, dan travel</td>
+                <td class="us">
+                  <span class="yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg>Ya</span
+                  >
+                </td>
+                <td><span class="part">Sebagian</span></td>
+                <td><span class="no">Tidak</span></td>
+                <td><span class="no">Tidak</span></td>
+              </tr>
+              <tr>
+                <td>Ongkos angkot dan becak lokal</td>
+                <td class="us">
+                  <span class="yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg>Ya</span
+                  >
+                </td>
+                <td><span class="no">Tidak</span></td>
+                <td><span class="no">Tidak</span></td>
+                <td><span class="no">Tidak</span></td>
+              </tr>
+              <tr>
+                <td>Total biaya seluruh perjalanan</td>
+                <td class="us">
+                  <span class="yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg>Ya</span
+                  >
+                </td>
+                <td><span class="no">Tidak</span></td>
+                <td><span class="no">Tidak</span></td>
+                <td><span class="no">Tidak</span></td>
+              </tr>
+              <tr>
+                <td>Pesan tiket moda utama</td>
+                <td class="us"><span class="part">Lewat mitra</span></td>
+                <td>
+                  <span class="yes"
+                    ><svg aria-hidden="true"><use href="#i-check" /></svg>Ya</span
+                  >
+                </td>
+                <td><span class="no">Tidak</span></td>
+                <td><span class="no">Tidak</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <section class="wrap" aria-labelledby="h-who">
+          <h2 id="h-who">Dibuat untuk</h2>
+          <dl class="who">
+            <div style="--c: var(--teal)">
+              <dt>Pelajar dan mahasiswa</dt>
+              <dd>Mencari kombinasi paling murah untuk pulang kampung.</dd>
+            </div>
+            <div style="--c: var(--amber)">
+              <dt>Pekerja muda</dt>
+              <dd>Butuh rute yang tepat waktu dan nyaman.</dd>
+            </div>
+            <div style="--c: var(--indigo)">
+              <dt>Wisatawan</dt>
+              <dd>Pertama kali ke sebuah kota dan pergi sendirian.</dd>
+            </div>
+            <div style="--c: var(--mint)">
+              <dt>Keluarga</dt>
+              <dd>Ingin transit sesedikit mungkin.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="close" aria-labelledby="h-close">
+          <div class="wrap">
+            <div>
+              <h2 id="h-close">Mulai dari koridor Jawa Timur</h2>
+              <p>Surabaya ke Malang, Batu, Madiun, dan Blitar sudah bisa dicoba di prototipe.</p>
+            </div>
+            <a class="go big" href="#rencana">Rencanakan perjalanan</a>
+          </div>
+        </section>
+        <footer class="foot">
+          <div class="wrap">
+            <span class="brand"
+              ><svg aria-hidden="true"><use href="#logo" /></svg><span>sambung</span></span
+            >
+            <ul class="team" aria-label="Tim Sambung">
+              <li>Wahyu Adriel Christoval, CEO</li>
+              <li>Fatih Arju Rahman Aji, CFO</li>
+              <li>Muhammad Shiddiqi Adam, CTO</li>
+              <li>Fatih Athaillah Nugroho, CMO</li>
+              <li>Adi Setiawan, CRL</li>
+            </ul>
+          </div>
+        </footer>
+      </div>
+
+      <section id="v-rencana" data-view hidden>
+        <div class="board">
+          <div class="wrap">
+            <h1>Mau ke mana hari ini?</h1>
+            <form class="pass" id="f" novalidate>
+              <span class="vrail" aria-hidden="true"></span>
+              <button type="button" class="city" id="from" data-side="from" aria-haspopup="dialog">
+                <span class="lb">Titik berangkat</span><span class="pn" id="fromN"></span
+                ><span class="prov" id="fromP"></span>
+              </button>
+              <div class="link">
+                <div class="rail" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i></div>
+                <i class="n a" aria-hidden="true"></i><i class="n c" aria-hidden="true"></i>
+                <button type="button" class="swap" id="swap" aria-label="Tukar kota asal dan tujuan">
+                  <svg aria-hidden="true"><use href="#i-swap" /></svg>
+                </button>
+              </div>
+              <button type="button" class="city" id="to" data-side="to" aria-haspopup="dialog">
+                <span class="lb">Titik tujuan</span><span class="pn" id="toN"></span
+                ><span class="prov" id="toP"></span>
+              </button>
+              <span class="perf" aria-hidden="true"></span>
+              <label class="fld"
+                ><span class="lb">Berangkat</span><input type="time" id="dep" name="dep" value="07:00"
+              /></label>
+              <label class="fld"
+                ><span class="lb">Budget maks.</span
+                ><select id="budget" name="budget">
+                  <option value="0">Bebas</option>
+                  <option value="50000">Rp50.000</option>
+                  <option value="100000">Rp100.000</option>
+                  <option value="150000">Rp150.000</option>
+                </select></label
+              >
+              <button class="go" type="submit">
+                <svg aria-hidden="true"><use href="#i-route" /></svg>Cari rute
+              </button>
+            </form>
+            <div class="quick">
+              <span>Coba rute contoh:</span>
+              <button type="button" data-q="its,ub">ITS ke Universitas Brawijaya</button>
+              <button type="button" data-q="gubeng,jtp2">Stasiun Gubeng ke Jatim Park 2</button>
+              <button type="button" data-q="tp,unipma">Tunjungan Plaza ke Universitas PGRI Madiun</button>
+              <button type="button" data-q="juanda,bungkarno">Bandara Juanda ke Makam Bung Karno</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- results + detail -->
+        <div class="wrap work">
+          <div>
+            <div class="rhead">
+              <div>
+                <h2 id="res-t">Pilihan rute</h2>
+                <p id="res-s"></p>
+              </div>
+              <div class="view" role="group" aria-label="Tampilan hasil">
+                <button type="button" id="vc" aria-pressed="true">Jalur</button
+                ><button type="button" id="vt" aria-pressed="false">Tabel</button>
+              </div>
+            </div>
+            <div class="ctrl">
+              <div class="sort" role="radiogroup" aria-label="Urutkan">
+                <input type="radio" name="pref" id="p1" value="murah" form="f" checked /><label
+                  for="p1"
+                  style="--c: var(--mint)"
+                  >Termurah</label
+                >
+                <input type="radio" name="pref" id="p2" value="cepat" form="f" /><label
+                  for="p2"
+                  style="--c: var(--coral)"
+                  >Tercepat</label
+                >
+                <input type="radio" name="pref" id="p3" value="nyaman" form="f" /><label
+                  for="p3"
+                  style="--c: var(--indigo)"
+                  >Ternyaman</label
+                >
+                <input type="radio" name="pref" id="p4" value="transit" form="f" /><label
+                  for="p4"
+                  style="--c: var(--teal)"
+                  >Sedikit transit</label
+                >
+              </div>
+              <div class="avoid" role="group" aria-label="Hindari moda">
+                <span>Hindari</span> <input type="checkbox" name="av" id="a1" value="ojol" form="f" /><label
+                  for="a1"
+                  >Ojek online</label
+                >
+                <input type="checkbox" name="av" id="a2" value="bus" form="f" /><label for="a2">Bus</label>
+                <input type="checkbox" name="av" id="a3" value="angkot" form="f" /><label for="a3"
+                  >Angkot</label
+                >
+              </div>
+            </div>
+
+            <div id="out" aria-live="polite"></div>
+            <p class="note">
+              Prototipe: 70 titik terpetakan di Surabaya, Malang, Batu, Madiun, dan Blitar, ditambah pusat
+              kota untuk 98 kota di 38 provinsi. Jadwal dan tarif adalah data simulasi.
+            </p>
+          </div>
+
+          <!-- detail panel (side on desktop, sheet on phone) -->
+          <aside class="detail" id="drw" aria-labelledby="dtitle">
+            <div class="dh" id="dhead"></div>
+            <div class="db"><ol class="tl" id="dbody"></ol></div>
+            <div class="da">
+              <button type="button" class="sbtn" id="bsave" aria-pressed="false">
+                <svg aria-hidden="true"><use href="#i-save" /></svg>Simpan
+              </button>
+              <button type="button" class="sbtn" id="bwatch" aria-pressed="false">
+                <svg aria-hidden="true"><use href="#i-bell" /></svg>Pantau
+              </button>
+              <button type="button" class="sbtn" id="bshare">
+                <svg aria-hidden="true"><use href="#i-copy" /></svg>Salin
+              </button>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ============ BARU TIBA ============ -->
+      <section id="v-tiba" data-view hidden>
+        <div class="wrap page">
+          <h1>Baru tiba di stasiun atau terminal?</h1>
+          <p class="lead">
+            Pindai poster Sambung di area kedatangan untuk melihat ongkos wajar angkot, becak, dan ojek ke
+            tujuan berikutnya.
+          </p>
+          <div class="arr">
+            <div>
+              <div class="poster">
+                <span class="brand"
+                  ><svg aria-hidden="true"><use href="#logo" /></svg><span>sambung</span></span
+                >
+                <svg
+                  class="qr"
+                  viewBox="0 0 270 270"
+                  role="img"
+                  aria-label="Kode QR Sambung di poster kedatangan"
+                >
+                  <rect
+                    x="28"
+                    y="28"
+                    width="64"
+                    height="64"
+                    rx="8"
+                    stroke="var(--navy)"
+                    stroke-width="10"
+                    fill="none"
+                  />
+                  <rect x="46" y="46" width="28" height="28" rx="4" fill="var(--navy)" />
+                  <rect
+                    x="178"
+                    y="28"
+                    width="64"
+                    height="64"
+                    rx="8"
+                    stroke="var(--navy)"
+                    stroke-width="10"
+                    fill="none"
+                  />
+                  <rect x="196" y="46" width="28" height="28" rx="4" fill="var(--navy)" />
+                  <rect
+                    x="28"
+                    y="178"
+                    width="64"
+                    height="64"
+                    rx="8"
+                    stroke="var(--navy)"
+                    stroke-width="10"
+                    fill="none"
+                  />
+                  <rect x="46" y="196" width="28" height="28" rx="4" fill="var(--navy)" />
+                  <rect x="115" y="34" width="20" height="20" rx="4" fill="var(--navy)" />
+                  <rect x="142" y="62" width="20" height="20" rx="4" fill="var(--teal)" />
+                  <rect x="115" y="115" width="40" height="40" rx="8" fill="var(--teal)" />
+                  <rect x="34" y="118" width="24" height="24" rx="4" fill="var(--navy)" />
+                  <rect x="72" y="132" width="24" height="24" rx="4" fill="var(--navy)" />
+                  <rect x="178" y="118" width="24" height="24" rx="4" fill="var(--navy)" />
+                  <rect x="216" y="142" width="24" height="24" rx="4" fill="var(--navy)" />
+                  <rect x="118" y="182" width="24" height="24" rx="4" fill="var(--navy)" />
+                  <rect x="156" y="212" width="24" height="24" rx="4" fill="var(--navy)" />
+                  <rect x="198" y="192" width="40" height="40" rx="6" fill="var(--navy)" />
+                </svg>
+                <h2>Baru turun kereta atau bus?</h2>
+                <p>Pindai untuk cek ongkos wajar angkot, becak, dan rute lanjutanmu.</p>
+                <span class="url">sambung.id/transit</span>
+              </div>
+              <label class="hubpick"
+                ><span class="lb">Simulasikan titik kedatangan</span
+                ><select id="hub" name="hub"></select
+              ></label>
+            </div>
+            <div class="dest" id="hubout"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ TERSIMPAN ============ -->
+      <section id="v-tersimpan" data-view hidden>
+        <div class="wrap page">
+          <h1>Rute tersimpan</h1>
+          <p class="lead">Rute yang kamu simpan dan pencarian terakhir, disimpan di perangkat ini.</p>
+          <div class="saved" id="savedout"></div>
+          <div class="hist">
+            <h2>Pencarian terakhir</h2>
+            <ul id="histout"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ PLUS ============ -->
+      <section id="v-plus" data-view hidden>
+        <div class="wrap page">
+          <h1>Sambung Plus untuk yang sering pulang kampung</h1>
+          <p class="lead">
+            Untuk perjalanan rutin: pantau harga tiket, kabar perubahan jadwal, dan rekomendasi yang belajar
+            dari kebiasaanmu.
+          </p>
+          <div class="plus">
+            <dl class="feat">
+              <div>
+                <dt>Pantau harga</dt>
+                <dd>Kabar saat tarif kereta atau bus di rute favoritmu turun.</dd>
+              </div>
+              <div>
+                <dt>Kabar perubahan jadwal</dt>
+                <dd>Notifikasi jika keberangkatan bergeser atau dibatalkan.</dd>
+              </div>
+              <div>
+                <dt>Simpan rute tanpa batas</dt>
+                <dd>Rute rutin kos, kampus, dan rumah terbuka dalam satu ketukan.</dd>
+              </div>
+              <div>
+                <dt>Rekomendasi personal</dt>
+                <dd>Sambung mengingat budget dan moda favoritmu dari riwayat perjalanan.</dd>
+              </div>
+            </dl>
+            <form class="wl" id="wl" novalidate>
+              <h2>Masuk daftar tunggu</h2>
+              <p>Harga dan tanggal peluncuran Sambung Plus diumumkan lebih dulu ke daftar tunggu.</p>
+              <label class="in"
+                ><span class="lb">Email</span
+                ><input
+                  type="email"
+                  id="em"
+                  name="email"
+                  autocomplete="email"
+                  inputmode="email"
+                  placeholder="nama@kampus.ac.id"
+                  required
+                  aria-describedby="emerr"
+              /></label>
+              <p class="err" id="emerr" role="alert"></p>
+              <button class="pbtn" type="submit">Gabung daftar tunggu</button>
+              <div id="wlok"></div>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- ============ PLACE PICKER ============ -->
+    <div class="pick" id="pick" hidden role="dialog" aria-modal="true" aria-labelledby="pkT">
+      <div class="pk">
+        <div class="pk-h">
+          <button type="button" class="pk-x" id="pkX" aria-label="Tutup pemilih titik">
+            <svg aria-hidden="true"><use href="#i-x" /></svg>
+          </button>
+          <h2 id="pkT">Mau ke mana?</h2>
+        </div>
+        <div class="pk-od">
+          <span class="pk-line" aria-hidden="true"></span>
+          <label class="pk-row"
+            ><span class="pk-dot o" aria-hidden="true"><i></i></span><span class="vh">Titik berangkat</span
+            ><input id="qFrom" type="search" autocomplete="off" placeholder="Cari titik berangkat"
+          /></label>
+          <label class="pk-row"
+            ><span class="pk-dot d" aria-hidden="true"><i></i></span><span class="vh">Titik tujuan</span
+            ><input
+              id="qTo"
+              type="search"
+              autocomplete="off"
+              placeholder="Cari tujuan: stasiun, kampus, alamat"
+          /></label>
+        </div>
+        <div class="pk-chips" role="group" aria-label="Jenis tempat">
+          <button type="button" data-k="" aria-pressed="true">Semua</button
+          ><button type="button" data-k="station" aria-pressed="false">Stasiun</button
+          ><button type="button" data-k="terminal" aria-pressed="false">Terminal</button
+          ><button type="button" data-k="campus" aria-pressed="false">Kampus</button
+          ><button type="button" data-k="place" aria-pressed="false">Tempat umum</button
+          ><button type="button" data-k="city" aria-pressed="false">Pusat kota</button>
+        </div>
+        <div class="pk-list" id="pkL" aria-live="polite"></div>
+      </div>
+    </div>
+
+    <!-- ============ OVERLAYS ============ -->
+    <div class="scrim" id="scrim"></div>
+    <div class="modal" id="modal" hidden role="dialog" aria-modal="true" aria-labelledby="mt">
+      <div class="mb">
+        <h2 id="mt"></h2>
+        <p id="mp"></p>
+        <div class="acts">
+          <button type="button" class="sbtn" id="mc">Batal</button
+          ><button type="button" class="pbtn" id="mo">Lanjut ke mitra</button>
+        </div>
+      </div>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script src="js/utils.js" defer></script>
+    <script src="js/data/cities.js" defer></script>
+    <script src="js/data/corridors.js" defer></script>
+    <script src="js/data/places.js" defer></script>
+    <script src="js/data/arrival-hubs.js" defer></script>
+    <script src="js/engine.js" defer></script>
+    <script src="js/app/state.js" defer></script>
+    <script src="js/app/place-picker.js" defer></script>
+    <script src="js/app/results.js" defer></script>
+    <script src="js/app/route-detail.js" defer></script>
+    <script src="js/app/arrival.js" defer></script>
+    <script src="js/app/saved.js" defer></script>
+    <script src="js/app/waitlist.js" defer></script>
+    <script src="js/app/theme.js" defer></script>
+    <script src="js/app/router.js" defer></script>
+  </body>
+</html>

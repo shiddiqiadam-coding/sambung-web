@@ -1,0 +1,197 @@
+/* Hallmark · shape: app screen with a product home (#beranda) · genre: modern-minimal · theme: brand (Sambung GSM) · redesign: full
+ * paper: oklch(98% 0.004 250) · accent: oklch(64% 0.13 175) · display: Overpass · body: Overpass
+ * nav: top bar, kept destinations · signature: the estafet track, every route drawn as a relay line · states: full, empty, unsupported pair, saved empty, history empty
+ * axes: light/grotesk-sans/chromatic-teal · posture: workbench · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: P, the board could pass for any ticketing app; the GSM relay track joins origin and destination so the form itself reads as Sambung */
+/* Hallmark · waive 74 · --indigo, --color-paper and --color-ink hold #6366F1, #F8FAFC, #1E293B from the user's GSM · the brand's own values, not a stock pick */
+/* Hallmark · dropped #al, #i-angkot, #i-becak, #i-bus, #i-dot, #i-ojol, #i-pin, #i-share, #i-star, #i-train, #i-travel, #i-walk, #pl, #qr · the old icon set and wrappers, replaced by the GSM mode icons; no script reads them */
+:root {
+  color-scheme: light dark;
+  --navy: #0f2c59;
+  --navy-2: #16386e;
+  --teal: #00a896;
+  --amber: #ff9f1c;
+  --mint: #10b981;
+  --coral: #ef4444;
+  --indigo: #6366f1;
+  --white: #ffffff;
+  --color-paper: light-dark(#f8fafc, #0a1730);
+  --color-paper-2: light-dark(#eef2f7, #10224a);
+  --color-paper-3: light-dark(#e2e8f0, #18305e);
+  --color-card: light-dark(#ffffff, #0e1f42);
+  --color-ink: light-dark(#1e293b, #e6edf7);
+  --color-ink-2: light-dark(#0f2c59, #ffffff);
+  --color-muted: light-dark(#56657a, #a3b4cc);
+  --color-rule: light-dark(#e2e8f0, #1f3a6b);
+  --color-accent: var(--teal);
+  --color-accent-ink: light-dark(#00776a, #41d6c2);
+  --color-focus: var(--amber);
+  --mint-ink: light-dark(#05734f, #4adba8);
+  --coral-ink: light-dark(#c22b2b, #ff8a8a);
+  --indigo-ink: light-dark(#4338ca, #a5a8ff);
+  --amber-ink: light-dark(#a65a00, #ffc266);
+  --mint-soft: color-mix(in oklab, var(--mint) 14%, transparent);
+  --coral-soft: color-mix(in oklab, var(--coral) 12%, transparent);
+  --indigo-soft: color-mix(in oklab, var(--indigo) 14%, transparent);
+  --teal-soft: color-mix(in oklab, var(--teal) 14%, transparent);
+  --teal-deep: #00776a;
+  --on-navy: #ffffff;
+  --on-navy-2: #b9c8de;
+  --board: light-dark(#0f2c59, #081a3a);
+  --icon-ink: light-dark(#0f2c59, #dce6f5);
+  --icon-fill: light-dark(#ffffff, #0e1f42);
+  --logo-n: light-dark(#0f2c59, #ffffff);
+  --logo-b: light-dark(#ff9f1c, #ffffff);
+  --logo-c: light-dark(#0f2c59, #0f2c59);
+  --scrim: rgba(6, 18, 40, 0.5);
+  --shadow-lift: 0 12px 32px rgba(15, 44, 89, 0.12);
+  --shadow-sheet: 0 -12px 40px rgba(15, 44, 89, 0.2);
+  --font-display: 'Overpass', ui-sans-serif, system-ui, sans-serif;
+  --font-body: 'Overpass', ui-sans-serif, system-ui, sans-serif;
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --text-xs: 0.8125rem;
+  --text-sm: 0.9375rem;
+  --text-md: 1rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.44rem;
+  --text-2xl: 1.728rem;
+  --text-3xl: 2.074rem;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --radius: 12px;
+  --radius-s: 8px;
+  --radius-pill: 999px;
+  --container: 1280px;
+  --gutter: 40px;
+  --z-sticky: 300;
+  --z-sheet: 400;
+  --z-modal: 500;
+  --z-toast: 600;
+}
+:root[data-mode='light'] {
+  color-scheme: light;
+}
+:root[data-mode='dark'] {
+  color-scheme: dark;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  overflow-x: clip;
+}
+html {
+  scroll-padding-top: 88px;
+  scrollbar-color: var(--color-muted) var(--color-paper);
+}
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  caret-color: var(--color-accent);
+}
+::selection {
+  background: var(--teal-soft);
+  color: var(--color-ink);
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--color-ink-2);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+  font-weight: 800;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+p {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+svg {
+  display: block;
+}
+.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wrap {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.skip {
+  position: absolute;
+  left: var(--space-md);
+  top: -80px;
+  z-index: var(--z-toast);
+  background: var(--navy);
+  color: var(--on-navy);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-s);
+}
+.skip:focus-visible {
+  top: var(--space-md);
+}
+@media (max-width: 60rem) {
+  :root {
+    --gutter: 24px;
+  }
+}
+@media (max-width: 40rem) {
+  :root {
+    --gutter: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
